@@ -9,10 +9,16 @@ export type SignalingMessage =
 export class SignalingClient extends EventTarget {
   private ws: WebSocket
 
-  constructor(role: 'broadcaster' | 'viewer') {
+  constructor({
+    role,
+    roomId,
+  }: {
+    role: 'broadcaster' | 'viewer'
+    roomId: string
+  }) {
     super()
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const url = `${protocol}//${location.host}/signaling?role=${role}`
+    const url = `${protocol}//${location.host}/signaling?room=${encodeURIComponent(roomId)}&role=${role}`
     this.ws = new WebSocket(url)
 
     this.ws.onopen = () => {
@@ -28,8 +34,12 @@ export class SignalingClient extends EventTarget {
       }
     }
 
-    this.ws.onclose = () => {
-      this.dispatchEvent(new Event('close'))
+    this.ws.onclose = (event) => {
+      this.dispatchEvent(
+        new CustomEvent('close', {
+          detail: { code: event.code, reason: event.reason },
+        }),
+      )
     }
   }
 

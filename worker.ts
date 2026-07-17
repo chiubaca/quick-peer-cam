@@ -25,21 +25,38 @@ export class SignalingRoom extends DurableObject<Env> {
     }
   }
 
+  private close(ws: WebSocket, code = 1000, reason = 'closed') {
+    try {
+      ws.close(code, reason)
+    } catch {
+      // ignore
+    }
+  }
+
   async fetch(request: Request): Promise<Response> {
     const upgradeHeader = request.headers.get('Upgrade')
     if (upgradeHeader !== 'websocket') {
       return new Response('Expected Upgrade: websocket', { status: 400 })
     }
 
-    const pair = new WebSocketPair()
-    const client = pair[0]
-    const server = pair[1]
-
     const url = new URL(request.url)
     const role = url.searchParams.get('role')
     let viewerId: string | undefined
 
+    const pair = new WebSocketPair()
+    const client = pair[0]
+    const server = pair[1]
+
     if (role === 'broadcaster') {
+      if (this.broadcaster && this.broadcaster.readyState === WebSocket.OPEN) {
+        server.accept()
+        this.close(server, 1008, 'broadcaster-already-present')
+        return new Response(null, {
+          status: 101,
+          webSocket: client,
+        })
+      }
+
       this.broadcaster = server
 
       server.addEventListener('close', () => {
@@ -115,7 +132,12 @@ export default {
     const url = new URL(request.url)
 
     if (url.pathname === '/signaling') {
-      const id = env.SIGNALING_ROOM.idFromName('default-room')
+      const roomId = url.searchParams.get('room')?.trim()
+      if (!roomId) {
+        return new Response('Missing room query parameter', { status: 400 })
+      }
+
+      const id = env.SIGNALING_ROOM.idFromName(roomId)
       const stub = env.SIGNALING_ROOM.get(id)
       return stub.fetch(request)
     }

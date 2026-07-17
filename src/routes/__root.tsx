@@ -14,7 +14,7 @@ export const Route = createRootRoute({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1',
       },
-      { title: 'Quick Local Cam' },
+      { title: 'Quick Peer Cam' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),

@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useParams } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { SignalingClient } from '~/signaling'
 
-export const Route = createFileRoute('/viewer')({
+export const Route = createFileRoute('/viewer/$roomId')({
   component: Viewer,
 })
 
@@ -11,6 +11,7 @@ const ICE_SERVERS: RTCIceServer[] = [
 ]
 
 function Viewer() {
+  const { roomId } = useParams({ from: '/viewer/$roomId' })
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [status, setStatus] = useState('Connecting...')
@@ -21,7 +22,7 @@ function Viewer() {
   const rafRef = useRef<number | null>(null)
 
   useEffect(() => {
-    const signaling = new SignalingClient('viewer')
+    const signaling = new SignalingClient({ role: 'viewer', roomId })
 
     signaling.addEventListener('open', () => {
       setStatus('Waiting for broadcaster...')
@@ -81,7 +82,7 @@ function Viewer() {
       audioContextRef.current?.close().catch(() => {})
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
     }
-  }, [])
+  }, [roomId])
 
   const setupAudio = (stream: MediaStream) => {
     const audioContext = new (window.AudioContext ||

@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useParams } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { SignalingClient } from '~/signaling'
 
-export const Route = createFileRoute('/broadcaster')({
+export const Route = createFileRoute('/broadcaster/$roomId')({
   component: Broadcaster,
 })
 
@@ -11,6 +11,7 @@ const ICE_SERVERS: RTCIceServer[] = [
 ]
 
 function Broadcaster() {
+  const { roomId } = useParams({ from: '/broadcaster/$roomId' })
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState(
     'Click Start broadcast to share your camera and microphone.',
@@ -67,15 +68,24 @@ function Broadcaster() {
       setStarted(true)
       setStatus('Connecting to signaling server...')
 
-      const signaling = new SignalingClient('broadcaster')
+      const signaling = new SignalingClient({ role: 'broadcaster', roomId })
       signalingRef.current = signaling
 
       signaling.addEventListener('open', () => {
-        setStatus('Broadcaster ready. Share /viewer with another device.')
+        setStatus(
+          `Broadcaster ready. Share the viewer link with another device.`,
+        )
       })
 
-      signaling.addEventListener('close', () => {
-        setStatus('Signaling connection lost. Reload the page.')
+      signaling.addEventListener('close', (event) => {
+        const detail = (event as CustomEvent).detail as
+          | { code: number; reason: string }
+          | undefined
+        if (detail?.reason === 'broadcaster-already-present') {
+          setStatus('A broadcaster is already active in this room.')
+        } else {
+          setStatus('Signaling connection lost. Reload the page.')
+        }
       })
 
       signaling.addEventListener('message', async (event) => {
@@ -132,7 +142,9 @@ function Broadcaster() {
       })
     } catch (err) {
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
-        setStatus('Camera/mic permission denied. Click Start broadcast to try again.')
+        setStatus(
+          'Camera/mic permission denied. Click Start broadcast to try again.',
+        )
       } else {
         setStatus(`Could not start camera: ${(err as Error).message}`)
       }
@@ -140,10 +152,22 @@ function Broadcaster() {
     }
   }
 
+  const shareUrl = `${location.origin}/viewer/${roomId}`
+
   return (
     <div className="page">
       <video ref={videoRef} muted playsInline />
       <div className="status">{status}</div>
+      {started && (
+        <div className="room-info">
+          Room: <code>{roomId}</code>
+          <br />
+          Viewer link:{' '}
+          <a href={shareUrl} target="_blank" rel="noreferrer">
+            {shareUrl}
+          </a>
+        </div>
+      )}
       {!started && (
         <button className="action-btn" onClick={startBroadcast}>
           Start broadcast

@@ -9,72 +9,58 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ViewerRouteImport } from './routes/viewer'
-import { Route as BroadcasterRouteImport } from './routes/broadcaster'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ViewerRoomIdRouteImport } from './routes/viewer.$roomId'
+import { Route as BroadcasterRoomIdRouteImport } from './routes/broadcaster.$roomId'
 
-const ViewerRoute = ViewerRouteImport.update({
-  id: '/viewer',
-  path: '/viewer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BroadcasterRoute = BroadcasterRouteImport.update({
-  id: '/broadcaster',
-  path: '/broadcaster',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViewerRoomIdRoute = ViewerRoomIdRouteImport.update({
+  id: '/viewer/$roomId',
+  path: '/viewer/$roomId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BroadcasterRoomIdRoute = BroadcasterRoomIdRouteImport.update({
+  id: '/broadcaster/$roomId',
+  path: '/broadcaster/$roomId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/broadcaster': typeof BroadcasterRoute
-  '/viewer': typeof ViewerRoute
+  '/broadcaster/$roomId': typeof BroadcasterRoomIdRoute
+  '/viewer/$roomId': typeof ViewerRoomIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/broadcaster': typeof BroadcasterRoute
-  '/viewer': typeof ViewerRoute
+  '/broadcaster/$roomId': typeof BroadcasterRoomIdRoute
+  '/viewer/$roomId': typeof ViewerRoomIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/broadcaster': typeof BroadcasterRoute
-  '/viewer': typeof ViewerRoute
+  '/broadcaster/$roomId': typeof BroadcasterRoomIdRoute
+  '/viewer/$roomId': typeof ViewerRoomIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/broadcaster' | '/viewer'
+  fullPaths: '/' | '/broadcaster/$roomId' | '/viewer/$roomId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/broadcaster' | '/viewer'
-  id: '__root__' | '/' | '/broadcaster' | '/viewer'
+  to: '/' | '/broadcaster/$roomId' | '/viewer/$roomId'
+  id: '__root__' | '/' | '/broadcaster/$roomId' | '/viewer/$roomId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BroadcasterRoute: typeof BroadcasterRoute
-  ViewerRoute: typeof ViewerRoute
+  BroadcasterRoomIdRoute: typeof BroadcasterRoomIdRoute
+  ViewerRoomIdRoute: typeof ViewerRoomIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/viewer': {
-      id: '/viewer'
-      path: '/viewer'
-      fullPath: '/viewer'
-      preLoaderRoute: typeof ViewerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/broadcaster': {
-      id: '/broadcaster'
-      path: '/broadcaster'
-      fullPath: '/broadcaster'
-      preLoaderRoute: typeof BroadcasterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -82,13 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viewer/$roomId': {
+      id: '/viewer/$roomId'
+      path: '/viewer/$roomId'
+      fullPath: '/viewer/$roomId'
+      preLoaderRoute: typeof ViewerRoomIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/broadcaster/$roomId': {
+      id: '/broadcaster/$roomId'
+      path: '/broadcaster/$roomId'
+      fullPath: '/broadcaster/$roomId'
+      preLoaderRoute: typeof BroadcasterRoomIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BroadcasterRoute: BroadcasterRoute,
-  ViewerRoute: ViewerRoute,
+  BroadcasterRoomIdRoute: BroadcasterRoomIdRoute,
+  ViewerRoomIdRoute: ViewerRoomIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
