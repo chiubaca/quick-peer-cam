@@ -91,6 +91,6 @@ flowchart TB
 
 - The broadcaster page requests a screen wake lock so the device won't sleep while streaming.
 - Viewers start muted and auto-unmute when audio volume is detected. On mobile Safari, a fallback "Tap to enable audio" button appears if auto-unmute is blocked.
-- A small audio waveform visualizer is shown on the viewer page when the stream has audio.
+- A small audio decibel meter is shown on the viewer page when the stream has audio.
 - Curious about STUN? Open `/stun-explainer.html` for a plain-HTML explanation of what STUN does and why it is needed.
 - If you change `wrangler.jsonc`, rerun `npm run cf-typegen` to update TypeScript types.

@@ -1,5 +1,6 @@
 import { createFileRoute, useParams } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { AudioMeter } from '~/components/AudioMeter'
 import { CameraSettings } from '~/components/CameraSettings'
 import { SignalingClient } from '~/signaling'
 
@@ -162,6 +163,7 @@ function Broadcaster() {
       <div className="status">{status}</div>
       {started && (
         <>
+          <AudioMeter stream={streamRef.current} />
           <div className="room-info">
             Room: <code>{roomId}</code>
             <br />
