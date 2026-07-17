@@ -1,5 +1,6 @@
 import { createFileRoute, useParams } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { CameraSettings } from '~/components/CameraSettings'
 import { SignalingClient } from '~/signaling'
 
 export const Route = createFileRoute('/broadcaster/$roomId')({
@@ -17,6 +18,7 @@ function Broadcaster() {
     'Click Start broadcast to share your camera and microphone.',
   )
   const [started, setStarted] = useState(false)
+  const [fillLight, setFillLight] = useState(false)
   const streamRef = useRef<MediaStream | null>(null)
   const signalingRef = useRef<SignalingClient | null>(null)
   const peerConnectionsRef = useRef<Map<string, RTCPeerConnection>>(new Map())
@@ -155,18 +157,26 @@ function Broadcaster() {
   const shareUrl = `${location.origin}/viewer/${roomId}`
 
   return (
-    <div className="page">
+    <div className={`page${fillLight ? ' fill-light-active' : ''}`}>
       <video ref={videoRef} muted playsInline />
       <div className="status">{status}</div>
       {started && (
-        <div className="room-info">
-          Room: <code>{roomId}</code>
-          <br />
-          Viewer link:{' '}
-          <a href={shareUrl} target="_blank" rel="noreferrer">
-            {shareUrl}
-          </a>
-        </div>
+        <>
+          <div className="room-info">
+            Room: <code>{roomId}</code>
+            <br />
+            Viewer link:{' '}
+            <a href={shareUrl} target="_blank" rel="noreferrer">
+              {shareUrl}
+            </a>
+          </div>
+          <CameraSettings
+            stream={streamRef.current!}
+            fillLight={fillLight}
+            onFillLightChange={setFillLight}
+            onStatus={setStatus}
+          />
+        </>
       )}
       {!started && (
         <button className="action-btn" onClick={startBroadcast}>
